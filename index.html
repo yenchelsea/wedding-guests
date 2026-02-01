@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>婚禮賓客與桌位管理 - 吉伊 & 小八</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap');
+        
+        body { 
+            font-family: 'Noto Serif TC', serif; 
+            letter-spacing: 0.05em;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #a8a29e; }
+        
+        .hidden { display: none; }
+        input:focus { outline: none; }
+        
+        input::placeholder {
+            color: #d6d3d1;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body class="bg-[#fbfaf8] text-[#57534e]"> 
+
+    <div class="flex flex-col h-screen overflow-hidden">
+        <!-- Header -->
+        <header class="bg-[#fbfaf8] border-b border-[#e7e5e4] px-6 py-5 flex flex-col md:flex-row justify-between items-center z-10 shrink-0">
+            <div class="text-center md:text-left">
+                <h1 class="text-2xl font-bold text-[#9f8888] flex items-center justify-center md:justify-start gap-3">
+                    <i data-lucide="heart" class="fill-[#d4c5c5] text-[#9f8888]"></i> 
+                    <span class="tracking-widest">吉伊 & 小八</span> 
+                    <span class="text-base font-normal text-[#a8a29e] ml-2">賓客管理</span>
+                </h1>
+                <p class="text-xs text-[#a8a29e] mt-1 tracking-wider">2026.02.30 | 台南安平亞果薈</p>
+            </div>
+
+            <!-- Social Link / Branding Area -->
+            <a href="https://www.instagram.com/editmoments_official?igsh=Z2s2OHg0bmcydzM1" target="_blank" class="mt-4 md:mt-0 flex items-center gap-2 text-[#a8a29e] hover:text-[#b4a0a0] transition-colors group cursor-pointer" title="追蹤我們">
+                <span class="text-[10px] md:text-xs tracking-widest font-serif opacity-80 group-hover:opacity-100 uppercase border-b border-transparent group-hover:border-[#b4a0a0] transition-all">Designed by Edit Moments</span>
+                <i data-lucide="instagram" size="18" class="group-hover:scale-110 transition-transform"></i>
+            </a>
+        </header>
+
+        <div class="flex flex-1 overflow-hidden">
+            <nav class="hidden md:flex w-64 bg-[#fbfaf8] border-r border-[#e7e5e4] flex-col p-6 gap-3 overflow-y-auto">
+                <button onclick="switchTab('guests')" id="tab-btn-guests" class="tab-btn flex items-center gap-4 px-5 py-3 rounded-lg transition-all bg-[#b4a0a0] text-white shadow-sm">
+                    <i data-lucide="users-2" size="18"></i> <span class="tracking-wide">賓客名單</span>
+                </button>
+                <button onclick="switchTab('seating')" id="tab-btn-seating" class="tab-btn flex items-center gap-4 px-5 py-3 rounded-lg transition-all text-[#78716c] hover:bg-[#f5f5f4]">
+                    <i data-lucide="layout" size="18"></i> <span class="tracking-wide">桌位分配</span>
+                </button>
+            </nav>
+            
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto p-4 md:p-10 custom-scrollbar">
+                <!-- Guest View -->
+                <div id="view-guests" class="view-section space-y-8">
+                    <div class="bg-white p-8 rounded-xl shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] border border-[#f5f5f4] mb-6">
+                        <div class="flex justify-between items-start md:items-center flex-col md:flex-row gap-4">
+                            <div>
+                                <h2 class="text-xl font-bold flex items-center gap-2 text-[#78716c]">
+                                    <i data-lucide="users-2" class="text-[#b4a0a0]"></i> 賓客名單管理
+                                </h2>
+                                <p class="text-xs text-[#a8a29e] mt-2 tracking-wide">細緻記錄每一份祝福，妥善安排賓客需求。</p>
+                            </div>
+                            <!-- Button: 鼠尾草綠 -->
+                            <button onclick="exportGuestsCSV()" class="flex items-center gap-2 bg-[#8da399] hover:bg-[#7a8f86] text-white px-6 py-2 rounded-lg text-sm transition-colors shadow-sm tracking-wide">
+                                <i data-lucide="download" size="16"></i> 匯出名單 (.csv)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6" id="guest-stats">
+                        <!-- Stats rendered via JS -->
+                    </div>
+
+                    <!-- Guest Lists -->
+                    <div id="groom-list-container"></div>
+                    <div id="bride-list-container"></div>
+                </div>
+
+                <!-- Seating View -->
+                <div id="view-seating" class="view-section hidden space-y-8">
+                    <div class="bg-white p-8 rounded-xl shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] border border-[#f5f5f4] mb-6">
+                        <div class="flex justify-between items-start md:items-center flex-col md:flex-row gap-4">
+                            <div>
+                                <h2 class="text-xl font-bold flex items-center gap-2 text-[#78716c]">
+                                    <i data-lucide="layout" class="text-[#b4a0a0]"></i> 桌位分配與統計
+                                </h2>
+                                <p class="text-xs text-[#a8a29e] mt-2 tracking-wide">規劃舒適的用餐空間，讓賓主盡歡。</p>
+                            </div>
+                            <div class="flex gap-3 w-full md:w-auto">
+                                <button onclick="exportSeatingCSV()" class="flex-1 md:flex-none flex items-center justify-center gap-2 bg-[#8da399] hover:bg-[#7a8f86] text-white px-6 py-2 rounded-lg text-sm transition-colors shadow-sm tracking-wide">
+                                    <i data-lucide="file-spreadsheet" size="16"></i> 匯出桌位
+                                </button>
+                                <button onclick="addTable()" class="flex-1 md:flex-none flex items-center justify-center gap-2 bg-[#b4a0a0] hover:bg-[#a39090] text-white px-6 py-2 rounded-lg text-sm transition-colors shadow-sm tracking-wide">
+                                    <i data-lucide="plus-circle" size="16"></i> 新增桌次
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="seating-totals">
+                        <!-- Totals rendered via JS -->
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="tables-grid">
+                        <!-- Tables rendered via JS -->
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <nav class="md:hidden flex bg-[#fbfaf8] border-t border-[#e7e5e4] p-3 gap-3 shadow-lg shrink-0">
+            <button onclick="switchTab('guests')" id="mobile-tab-guests" class="mobile-tab-btn flex flex-col items-center flex-1 p-3 rounded-lg bg-[#b4a0a0] text-white transition-all">
+                <i data-lucide="users-2" size="18"></i> <span class="text-[11px] mt-1 tracking-widest">名單</span>
+            </button>
+            <button onclick="switchTab('seating')" id="mobile-tab-seating" class="mobile-tab-btn flex flex-col items-center flex-1 p-3 rounded-lg text-[#a8a29e] hover:bg-[#f5f5f4] transition-all">
+                <i data-lucide="layout" size="18"></i> <span class="text-[11px] mt-1 tracking-widest">桌位</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // --- State Management ---
+        let guests = JSON.parse(localStorage.getItem('wedding_guests_v1')) || [
+            { id: 'g101', name: '新郎', count: 1, vegCount: 0, babyCount: 0, notifyStatus: 'other', phone: '', address: '', rsvp: true, side: 'groom', note: '核心成員' },
+            { id: 'g102', name: '新娘', count: 1, vegCount: 0, babyCount: 0, notifyStatus: 'other', phone: '', address: '', rsvp: true, side: 'bride', note: '核心成員' },
+            { id: 'g103', name: '新郎父母', count: 2, vegCount: 0, babyCount: 0, notifyStatus: 'other', phone: '', address: '', rsvp: true, side: 'groom', note: '核心成員' },
+            { id: 'g105', name: '新娘父母', count: 2, vegCount: 0, babyCount: 0, notifyStatus: 'other', phone: '', address: '', rsvp: true, side: 'bride', note: '核心成員' }
+        ];
+
+        let tables = JSON.parse(localStorage.getItem('wedding_tables_v1')) || [...Array(15)].map((_, i) => ({
+            id: i + 1,
+            name: i === 0 ? "主桌" : (i === 14 ? "預備桌" : `第 ${i + 1} 桌`),
+            type: i === 0 ? "main" : (i === 14 ? "backup" : "guest"),
+            capacity: 12,
+            assignedGuestIds: i === 0 ? ['g101', 'g102', 'g103', 'g105'] : []
+        }));
+
+        function saveData() {
+            localStorage.setItem('wedding_guests_v1', JSON.stringify(guests));
+            localStorage.setItem('wedding_tables_v1', JSON.stringify(tables));
+            render();
+        }
+
+        // --- UI Logic ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            
+            // Update Active Buttons
+            document.querySelectorAll('.tab-btn, .mobile-tab-btn').forEach(btn => {
+                const isActive = btn.id.includes(tabId);
+                // 文青配色：
+                // Active: bg-[#b4a0a0] (乾燥玫瑰灰)
+                // Inactive Text: text-[#787
